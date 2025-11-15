@@ -1,0 +1,23 @@
+{
+	"name": "image-host-api",
+	"version": "1.0.0",
+	"main": "index.js",
+	"scripts": {
+		"test": "echo \"Error: no test specified\" && exit 1",
+		"dev": "nodemon --legacy-watch src/index.js"
+	},
+	"author": "Galaxy_ (Suyog Maharjan)",
+	"license": "ISC",
+	"description": "",
+	"dependencies": {
+		"apicache": "^1.6.3",
+		"body-parser": "^2.2.0",
+		"express": "^5.1.0",
+		"multer": "^2.0.2",
+		"pg": "^8.16.3",
+		"uuid": "^13.0.0"
+	},
+	"devDependencies": {
+		"nodemon": "^3.1.10"
+	}
+}
