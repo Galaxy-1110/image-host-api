@@ -13,8 +13,10 @@ services:
       context: .
     environment:
       NODE_ENV: development
+      JWT_SECRET: ef5e9ee3f04c660558c90a74a1a81623d2124d1edaf788db1ddc69211aa88aee
+      JWT_REFRESH_SECRET: 9e014231d8a0ff85956a3b6bdbef3a1e54fc61ea9b482e341afb21f1dec81ccb
     ports:
-      - 3000:3000
+      - 3001:3001
     volumes:
       - ./:/usr/src/app
       - /usr/src/app/node_modules

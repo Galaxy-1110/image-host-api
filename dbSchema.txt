@@ -1,0 +1,50 @@
+                                Table "public.api_keys"
+    Column    |            Type             | Collation | Nullable |      Default
+--------------+-----------------------------+-----------+----------+-------------------
+ id           | uuid                        |           | not null | gen_random_uuid()
+ user_id      | uuid                        |           | not null |
+ api_key      | text                        |           | not null |
+ name         | text                        |           |          |
+ created_at   | timestamp without time zone |           |          | now()
+ last_used_at | timestamp without time zone |           |          |
+Indexes:
+    "api_keys_pkey" PRIMARY KEY, btree (id)
+    "api_keys_api_key_key" UNIQUE CONSTRAINT, btree (api_key)
+Foreign-key constraints:
+    "api_keys_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+
+    
+                                 Table "public.images"
+    Column     |            Type             | Collation | Nullable |      Default
+---------------+-----------------------------+-----------+----------+-------------------
+ id            | uuid                        |           | not null | gen_random_uuid()
+ user_id       | uuid                        |           | not null |
+ file_name     | text                        |           | not null |
+ original_name | text                        |           | not null |
+ mime_type     | text                        |           | not null |
+ size          | bigint                      |           | not null |
+ url           | text                        |           | not null |
+ created_at    | timestamp without time zone |           |          | now()
+ api_key_id    | text                        |           | not null |
+Indexes:
+    "images_pkey" PRIMARY KEY, btree (id)
+Foreign-key constraints:
+    "images_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+
+
+                                Table "public.users"
+   Column   |            Type             | Collation | Nullable |      Default
+------------+-----------------------------+-----------+----------+-------------------
+ id         | uuid                        |           | not null | gen_random_uuid()
+ username   | text                        |           | not null |
+ email      | text                        |           | not null |
+ password   | text                        |           | not null |
+ plan       | text                        |           |          | 'free'::text
+ created_at | timestamp without time zone |           |          | now()
+Indexes:
+    "users_pkey" PRIMARY KEY, btree (id)
+    "users_email_key" UNIQUE CONSTRAINT, btree (email)
+    "users_username_key" UNIQUE CONSTRAINT, btree (username)
+Referenced by:
+    TABLE "api_keys" CONSTRAINT "api_keys_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    TABLE "images" CONSTRAINT "images_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
