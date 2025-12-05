@@ -1,42 +1,72 @@
-const imageHostService = require("../services/imageHostService");
-const path = require("path");
+import * as imageHostService from "../services/imageHostService.js";
 
-const uploadSingleImage = async (req, res) => {
-	if (!req.file) {
-		return res.status(400).send({
+export const uploadImage = async (req, res) => {
+	const apiKey = req.user.api_key_id
+		? { id: req.user.api_key_id, userId: req.user.id }
+		: null;
+
+	if (!apiKey)
+		return res.status(401).json({
 			status: "FAILED",
-			data: { error: "No file uploaded" },
+			data: { error: "API key missing" },
+		});
+
+	const invalidFiles = req.invalidFiles || [];
+	const validFiles = req.files || [];
+
+	if (validFiles.length === 0) {
+		return res.status(400).json({
+			status: "FAILED",
+			data: { error: "No valid image files were uploaded." },
+			invalidFiles,
 		});
 	}
 
+	if (req.files.length > 10) {
+		return res.status(400).json({
+			status: "FAILED",
+			data: { error: "Maximum upload limit is 10 images" },
+		});
+	}
 	try {
-		const fileName = path.parse(req.file.filename).name;
-		const fileExt = path.parse(req.file.filename).ext.slice(1);
-
-		const savedImage = await imageHostService.uploadSingleImage(
-			fileName,
-			fileExt
-		);
-
 		const baseURL = req.protocol + "://" + req.get("host");
+		const results = [];
 
-		return res.status(200).send({
+		for (const file of validFiles) {
+			const fileName = file.filename;
+			const original = file.originalname;
+			const mime = file.mimetype;
+			const size = file.size;
+
+			const saved = await imageHostService.saveImageMetaData({
+				userId: apiKey.userId,
+				apiKeyId: apiKey.id,
+				fileName,
+				originalName: original,
+				mimeType: mime,
+				size,
+			});
+			results.push({
+				id: saved.id,
+				originalName: saved.original_name,
+				mimeType: saved.mime_type,
+				size: saved.size,
+				createdAt: saved.created_at,
+				url: `${baseURL}/uploads/${fileName}`,
+			});
+		}
+
+		return res.status(200).json({
 			status: "SUCCESS",
-			data: {
-				id: savedImage.id,
-				url: `${baseURL}/uploads/${fileName}.${fileExt}`,
-			},
+			data: results,
+			count: results.length,
+			invalidFiles,
 		});
 	} catch (error) {
+		console.error("Upload Image Error: ", error);
 		return res.status(error?.status || 500).json({
 			status: "FAILED",
 			data: { error: error?.message || "Error uploading file" },
 		});
 	}
-};
-
-const uploadMultipleImages = async (req, res) => {};
-module.exports = {
-	uploadSingleImage,
-	uploadMultipleImages,
 };
